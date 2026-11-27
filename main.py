@@ -29,16 +29,28 @@ ENTRY_TEXT = (
 )
 
 
+def validate_entry(text: str) -> int:
+    """Check the entry against the bounty's gate and return its length
+    in Unicode code points. Raises AssertionError on a violation."""
+    n = len(text)
+    assert 1 <= n <= 1000, "entry length out of range"
+    assert text.strip(), "entry is only white space"
+    return n
+
+
 def main() -> None:
+    # Validate before writing, so a bad entry never leaves a bad file.
+    n = validate_entry(ENTRY_TEXT)
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(ENTRY_TEXT)
-    # Confirm the entry meets the gate: 1 to 1000 Unicode code points,
-    # not only white space.
-    assert 1 <= len(ENTRY_TEXT) <= 1000, "entry length out of range"
-    assert ENTRY_TEXT.strip(), "entry is only white space"
+    # Read it back and confirm what landed matches what we validated.
+    with open(out_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == ENTRY_TEXT, "written entry differs from validated text"
+    assert len(written) == n, "written entry length differs"
 
 
 if __name__ == "__main__":
